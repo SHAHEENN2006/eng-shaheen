@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>بديل السيشن التعليمي</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --bg-color: #0b1a2e;
+      --box-color: #132d46;
+      --text-color: #cceeff;
+      --accent-color: #66d9ef;
+      --timer-color: #ff5555;
+      --part1-color: #ff9f43;
+      --part2-color: #2ecc71;
+      --part3-color: #3498db;
+      --disabled-color: #7f8c8d;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 25px;
+      background: var(--box-color);
+      font-size: 1.2rem;
+      border-bottom: 2px solid var(--accent-color);
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    h1 {
+      text-align: center;
+      margin-top: 30px;
+      font-size: 2.4rem;
+      color: var(--accent-color);
+    }
+
+    h2 {
+      color: var(--accent-color);
+      text-align: center;
+      margin-top: 40px;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .session-info {
+      background: var(--box-color);
+      padding: 20px;
+      border-radius: 10px;
+      margin: 20px 0;
+      max-width: 800px;
+      width: 90%;
+      text-align: center;
+    }
+
+    .part {
+      background: var(--box-color);
+      padding: 20px;
+      border-radius: 10px;
+      margin: 20px 0;
+      max-width: 800px;
+      width: 90%;
+      text-align: center;
+      border: 2px solid;
+      transition: all 0.3s;
+      position: relative;
+    }
+
+    .part:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    }
+
+    .part1 {
+      border-color: var(--part1-color);
+    }
+
+    .part2 {
+      border-color: var(--part2-color);
+    }
+
+    .part3 {
+      border-color: var(--part3-color);
+    }
+
+    .part-disabled {
+      border-color: var(--disabled-color);
+      opacity: 0.7;
+    }
+
+    .part-disabled::after {
+      content: "يجب إكمال الجزء السابق أولاً";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background-color: rgba(0,0,0,0.8);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 5px;
+      font-weight: bold;
+      display: none;
+    }
+
+    .part-disabled:hover::after {
+      display: block;
+    }
+
+    .part-button {
+      padding: 12px 30px;
+      font-size: 1.2rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      margin: 15px 0;
+      transition: all 0.3s;
+    }
+
+    .part1-button {
+      background-color: var(--part1-color);
+      color: #000;
+    }
+
+    .part2-button {
+      background-color: var(--part2-color);
+      color: #000;
+    }
+
+    .part3-button {
+      background-color: var(--part3-color);
+      color: #000;
+    }
+
+    .part-button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+
+    .part-button:disabled {
+      background-color: var(--disabled-color);
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .video-container {
+      display: none;
+      margin: 20px 0;
+      width: 100%;
+      max-width: 800px;
+      animation: glow 2s infinite alternate;
+    }
+
+    @keyframes glow {
+      from {
+        box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+      }
+      to {
+        box-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+      }
+    }
+
+    .video-container iframe {
+      width: 100%;
+      height: 450px;
+      border-radius: 10px;
+    }
+
+    .video-info {
+      margin: 10px 0;
+      font-size: 0.9em;
+      color: var(--accent-color);
+    }
+
+    .warning {
+      background: #332d2d;
+      border: 2px solid var(--timer-color);
+      box-shadow: 0 0 10px var(--timer-color);
+      padding: 15px;
+      border-radius: 5px;
+      margin: 20px 0;
+      font-size: 1.1rem;
+      text-align: center;
+    }
+
+    footer {
+      background: var(--box-color);
+      text-align: center;
+      padding: 12px;
+      font-size: 1rem;
+      border-top: 2px solid var(--accent-color);
+    }
+
+    @media (max-width: 600px) {
+      h1 {
+        font-size: 1.8rem;
+      }
+      .video-container iframe {
+        height: 250px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div id="time"></div>
+    <div id="date"></div>
+  </header>
+
+  <main>
+    <h1>سيشن مسجل</h1>
+    
+    <div class="session-info">
+      <h2>بصو يا بشمهندسين 👋</h2>
+      <p>النظام دا هيكون النهارده بس ومقسم لـ 3 أجزاء متتالية:</p>
+      <ol style="text-align: right; padding-right: 20px;">
+        <li>جزء الفيديو (شرح النظري - 32 دقيقة)</li>
+        <li>كويز تأكيد فهم الفيديو (2 دقيقة)</li>
+        <li>تطبيق عملي على كل اللي فات (23 دقيقة)</li>
+      </ol>
+    </div>
+
+    <div class="warning">
+      ⚠️ تحذير: جميع الفيديوهات هتتمسح تلقائياً يوم الخميس الساعة 1:30 صباحاً
+    </div>
+
+    <!-- الجزء الأول -->
+    <div class="part part1">
+      <h3>الجزء الأول: فيديو الشرح</h3>
+      <p>شاهد الفيديو التعليمي بعناية وفهم كل التفاصيل</p>
+      <p class="video-info">مدة الفيديو: 32 دقيقة</p>
+      <button class="part-button part1-button" id="part1Button">Part 1 - عرض الفيديو</button>
+      
+      <div class="video-container" id="part1Video">
+        <iframe src="/part1.mp4" frameborder="0" allowfullscreen></iframe>
+      </div>
+    </div>
+
+    <!-- الجزء الثاني -->
+    <div class="part part2 part-disabled" id="part2Section">
+      <h3>الجزء الثاني: كويز الفهم</h3>
+      <p>اختبر فهمك للفيديو من خلال هذا الكويز السريع</p>
+      <p class="video-info">مدة الكويز: 2 دقيقة</p>
+      <a href="https://docs.google.com/forms/d/e/1FAIpQLSccLRNI20ui0QA5L-LeQRhHSVn1SJgAz28nA5JtKuWDnLaFCA/viewform?usp=header">الكويز من هنا</a>
+      <!-- <button class="part-button part2-button" id="part2Button"   disabled>Part 2 - بدء الكويز</button> -->
+    </div>
+
+    <!-- الجزء الثالث -->
+    <div class="part part3 part-disabled" id="part3Section">
+      <h3>الجزء الثالث: التطبيق العملي</h3>
+      <p>طبق ما تعلمته في الجزء النظري</p>
+      <p class="video-info">مدة الفيديو: 23 دقيقة</p>
+      <button class="part-button part3-button" id="part3Button" disabled>Part 3 - البدء في التطبيق</button>
+      
+      <div class="video-container" id="part3Video">
+        <iframe src="/part3.mp4" frameborder="0" allowfullscreen></iframe>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    © Developed by Engineer Youssef Shaheen
+  </footer>
+
+  <script>
+    // حالة الأجزاء
+    let part1Completed = false;
+    let part2Completed = false;
+    
+    // عناصر DOM
+    const part1Button = document.getElementById('part1Button');
+    const part2Button = document.getElementById('part2Button');
+    const part3Button = document.getElementById('part3Button');
+    const part1Video = document.getElementById('part1Video');
+    const part3Video = document.getElementById('part3Video');
+    const part2Section = document.getElementById('part2Section');
+    const part3Section = document.getElementById('part3Section');
+
+    // رابط الكويز (يمكن تغييره)
+    const quizLink = "https://example.com/quiz";
+
+    // عرض/إخفاء الفيديوهات
+    part1Button.addEventListener('click', function() {
+      part1Video.style.display = part1Video.style.display === 'none' ? 'block' : 'none';
+      
+      // عند مشاهدة الفيديو الأول لمدة 32 دقيقة
+      setTimeout(() => {
+        if (!part1Completed) {
+          part1Completed = true;
+          enablePart2();
+        }
+      }, 1920000); // 32 دقيقة = 1920000 مللي ثانية
+    });
+
+    part3Button.addEventListener('click', function() {
+      part3Video.style.display = part3Video.style.display === 'none' ? 'block' : 'none';
+    });
+
+    // كويز الجزء الثاني (2 دقيقة)
+    part2Button.addEventListener('click', function() {
+      if (confirm('سيتم تحويلك الآن إلى صفحة الكويز. لديك دقيقتان فقط للإجابة!')) {
+        window.open(quizLink, '_blank');
+        
+        // بعد 2 دقيقة يتم تمكين الجزء الثالث
+        setTimeout(() => {
+          part2Completed = true;
+          enablePart3();
+        }, 120000); // 2 دقيقة = 120000 مللي ثانية
+      }
+    });
+
+    // تمكين الأجزاء التالية
+    function enablePart2() {
+      part2Button.disabled = false;
+      part2Section.classList.remove('part-disabled');
+    }
+
+    function enablePart3() {
+      part3Button.disabled = false;
+      part3Section.classList.remove('part-disabled');
+    }
+
+    // تحديد وقت الحذف (1:30 صباح الجمعة)
+    function getDeletionTime() {
+      const now = new Date();
+      const daysUntilThursday = (4 - now.getDay() + 7) % 7; // 4 هو رمز يوم الخميس
+      const deletionTime = new Date(now);
+      deletionTime.setDate(now.getDate() + daysUntilThursday);
+      deletionTime.setHours(1, 30, 0, 0); // 1:30 صباحاً
+      return deletionTime;
+    }
+
+    const deletionTime = getDeletionTime();
+
+    // حذف الفيديوهات عند 1:30 صباح الجمعة
+    function checkVideoDeletion() {
+      const now = new Date();
+      
+      if (now >= deletionTime) {
+        // إخفاء الفيديوهات
+        part1Video.style.display = 'none';
+        part3Video.style.display = 'none';
+        
+        // تغيير رسالة التحذير
+        document.querySelector('.warning').textContent = 'تم حذف الفيديوهات تلقائياً الساعة 1:30 صباحاً';
+        
+        // تعطيل جميع الأزرار
+        part1Button.disabled = true;
+        part2Button.disabled = true;
+        part3Button.disabled = true;
+      }
+    }
+
+    // عرض تنبيه العد التنازلي
+    function showDeletionCountdown() {
+      const now = new Date();
+      const timeLeft = deletionTime - now;
+      
+      if (timeLeft > 0) {
+        const hoursLeft = Math.floor(timeLeft / (1000 * 60 * 60));
+        const minutesLeft = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+        
+        document.querySelector('.warning').innerHTML = `
+          ⚠️ تحذير: جميع الفيديوهات ستمحى تلقائياً يوم الخميس الساعة 1:30 صباحاً<br>
+          (متبقي: ${hoursLeft} ساعة و ${minutesLeft} دقيقة)
+        `;
+      }
+    }
+
+    // التاريخ والوقت
+    function updateDateTime() {
+      const now = new Date();
+      document.getElementById('date').textContent = now.toLocaleDateString('en-GB');
+      document.getElementById('time').textContent = now.toLocaleTimeString('en-US', {hour12: false});
+    }
+
+    // تحديث الوقت كل دقيقة والتحقق من وقت الحذف
+    setInterval(function() {
+      updateDateTime();
+      checkVideoDeletion();
+      showDeletionCountdown();
+    }, 60000);
+
+    // التهيئة الأولية
+    updateDateTime();
+    showDeletionCountdown();
+  </script>
+</body>
+</html>
